@@ -508,10 +508,16 @@ create_gene_binary <- function(samples = NULL,
 
   # * Remove lower level CNA if specified ----
   if (high_level_cna_only) {
-    cna2 <- cna %>%
+    cna <- cna %>%
       filter(!(.data$alteration %in% c("loss", "gain") |
         is.na(.data$alteration)))
   } else {
+    n_shallow <- sum(cna$alteration %in% c("loss", "gain"), na.rm = TRUE)
+    if (n_shallow > 0L) {
+      cli::cli_alert_info(
+        "Merging {n_shallow} shallow CNA {.val loss}/{.val gain} (-1/+1) event{?s} into {.code .Del}/{.code .Amp} ({.code high_level_cna_only = FALSE}). Set {.code high_level_cna_only = TRUE} for multi-institution cohorts where panels differ in shallow-loss reporting."
+      )
+    }
     cna <- cna %>%
       mutate(
         alteration =
