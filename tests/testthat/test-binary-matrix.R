@@ -346,6 +346,36 @@ test_that("test deletions with -1 and -2 events", {
 
 })
 
+test_that(".cna_gene_binary filters shallow CNA when high_level_cna_only = TRUE and alerts when merging", {
+  cna_in <- tibble::tibble(
+    hugo_symbol = c("PTEN", "CDKN2A", "MYC"),
+    sample_id = c("s1", "s2", "s3"),
+    alteration = c("loss", "deletion", "gain")
+  )
+  samples <- c("s1", "s2", "s3")
+
+  res_hl <- .cna_gene_binary(
+    cna = cna_in,
+    samples = samples,
+    specify_panel = "no",
+    high_level_cna_only = TRUE
+  )
+  expect_false("PTEN.Del" %in% names(res_hl))
+  expect_false("MYC.Amp" %in% names(res_hl))
+  expect_true("CDKN2A.Del" %in% names(res_hl))
+
+  expect_message(
+    res_all <- .cna_gene_binary(
+      cna = cna_in,
+      samples = samples,
+      specify_panel = "no",
+      high_level_cna_only = FALSE
+    ),
+    "high_level_cna_only = TRUE"
+  )
+  expect_true(all(c("PTEN.Del", "CDKN2A.Del", "MYC.Amp") %in% names(res_all)))
+})
+
 
 
 # Test include_silent argument --------------------------------------------
